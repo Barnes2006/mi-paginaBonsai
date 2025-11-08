@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bonsai Coworking - Un espacio para crecer, trabajar... y disfrutar juntos</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <header id="header">
+        <div class="header-container">
+            <div class="logo-section">
+                <!-- REEMPLAZA ESTA LÍNEA CON TU IMAGEN -->
+                <!-- Opción 1: <img src="logo.png" alt="Logo Bonsai" class="logo-image"> -->
+                <img src="LogoBonsai.png.jpg" alt="Logo Bonsai" class="logo-image">
+                    <h1 id="siteName">Bonsai Coworking</h1>
+                    <p id="siteSlogan">Un espacio para crecer, trabajar... y disfrutar juntos</p>
+                </div>
+            </div>
+            
+            <nav class="desktop-nav">
+                <button class="nav-btn" onclick="showSection('inicio')">Inicio</button>
+                <button class="nav-btn" onclick="showSection('servicios')">Servicios</button>
+                <button class="nav-btn" onclick="showSection('menu')">Menú</button>
+                <button class="nav-btn" onclick="showSection('reservar')">Reservar</button>
+                <button class="nav-btn" onclick="showSection('novedades')">Novedades</button>
+                <button class="nav-btn" onclick="showSection('ubicacion')">Ubicación</button>
+                <button class="nav-btn admin-btn" onclick="toggleLogin()">
+                    <i data-lucide="log-in" class="icon-small"></i>
+                    <span id="adminBtnText">Admin</span>
+                </button>
+            </nav>
+
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()">
+                <i data-lucide="menu" id="menuIcon"></i>
+            </button>
+        </div>
+
+        <div id="mobileMenu" class="mobile-menu">
+            <button onclick="showSection('inicio'); toggleMobileMenu()">Inicio</button>
+            <button onclick="showSection('servicios'); toggleMobileMenu()">Servicios</button>
+            <button onclick="showSection('menu'); toggleMobileMenu()">Menú</button>
+            <button onclick="showSection('reservar'); toggleMobileMenu()">Reservar</button>
+            <button onclick="showSection('novedades'); toggleMobileMenu()">Novedades</button>
+            <button onclick="showSection('ubicacion'); toggleMobileMenu()">Ubicación</button>
+        </div>
+    </header>
+
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <h2>Acceso Administrador</h2>
+            <form onsubmit="handleLogin(event)">
+                <input type="text" id="loginUsername" placeholder="Usuario" required>
+                <input type="password" id="loginPassword" placeholder="Contraseña" required>
+                <div class="modal-buttons">
+                    <button type="submit" class="btn-primary">Entrar</button>
+                    <button type="button" class="btn-secondary" onclick="toggleLogin()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <main>
+        <section id="inicio" class="section active">
+            <div class="hero">
+                <i data-lucide="coffee" class="hero-icon"></i>
+                <h1 class="hero-title">Bonsai Coworking</h1>
+                <p class="hero-subtitle">BONSAI: donde el trabajo fluye, la familia se disfruta y la vida se vive natural</p>
+                <button class="btn-primary btn-large" onclick="showSection('reservar')">Reserva Ahora</button>
+            </div>
+        </section>
+
+        <section id="servicios" class="section">
+            <div class="section-header">
+                <h2>Nuestros Servicios</h2>
+                <div id="serviciosAdminBtns" class="admin-buttons" style="display: none;">
+                    <button class="btn-primary" onclick="addItem('servicios')">
+                        <i data-lucide="plus" class="icon-small"></i> Agregar
+                    </button>
+                    <button class="btn-secondary" onclick="toggleEditMode('servicios')">
+                        <i data-lucide="edit" class="icon-small"></i> <span id="serviciosEditText">Editar</span>
+                    </button>
+                </div>
+            </div>
+            <div id="serviciosContainer" class="services-grid"></div>
+        </section>
+
+        <section id="menu" class="section">
+            <div class="section-header">
+                <h2>Nuestro Menú</h2>
+                <div id="menuAdminBtns" class="admin-buttons" style="display: none;">
+                    <button class="btn-primary" onclick="addItem('menu')">
+                        <i data-lucide="plus" class="icon-small"></i> Agregar
+                    </button>
+                    <button class="btn-secondary" onclick="toggleEditMode('menu')">
+                        <i data-lucide="edit" class="icon-small"></i> <span id="menuEditText">Editar</span>
+                    </button>
+                </div>
+            </div>
+            <div id="menuContainer" class="menu-grid"></div>
+        </section>
+
+        <section id="reservar" class="section">
+            <div class="reservar-container">
+                <h2>Reserva tu Espacio</h2>
+                
+                <div class="calendar-section">
+                    <div class="calendar-header">
+                        <button class="calendar-nav-btn" onclick="changeMonth(-1)">
+                            <i data-lucide="chevron-left"></i>
+                        </button>
+                        <h3 id="currentMonthYear"></h3>
+                        <button class="calendar-nav-btn" onclick="changeMonth(1)">
+                            <i data-lucide="chevron-right"></i>
+                        </button>
+                    </div>
+                    <div id="calendarGrid" class="calendar-grid"></div>
+                </div>
+
+                <div id="horariosSection" class="horarios-section" style="display: none;">
+                    <h3>Horarios para <span id="selectedDateText"></span></h3>
+                    <div id="espaciosYHorarios"></div>
+                    
+                    <div id="adminHorariosPanel" class="admin-horarios-panel" style="display: none;">
+                        <h4>Gestionar Disponibilidad</h4>
+                        <div class="admin-horarios-controls">
+                            <select id="espacioSelect">
+                                <option value="">Seleccionar Espacio</option>
+                            </select>
+                            <input type="time" id="horarioInicio" placeholder="Hora inicio">
+                            <input type="time" id="horarioFin" placeholder="Hora fin">
+                            <input type="number" id="cantidadDisponible" min="1" placeholder="Cantidad" value="1">
+                            <button class="btn-primary" onclick="agregarHorario()">
+                                <i data-lucide="plus" class="icon-small"></i> Agregar Horario
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="bookingFormSection" style="display: none;">
+                    <form id="bookingForm" class="booking-form" onsubmit="handleBooking(event)">
+                        <h3>Completa tu Reserva</h3>
+                        <div class="form-grid">
+                            <input type="text" name="nombre" placeholder="Nombre Completo" required>
+                            <input type="email" name="email" placeholder="Email" required>
+                            <input type="tel" name="telefono" placeholder="Teléfono" required>
+                            <input type="number" name="personas" min="1" placeholder="Número de Personas" value="1" required>
+                        </div>
+                        <input type="hidden" id="selectedEspacio" name="espacio">
+                        <input type="hidden" id="selectedFecha" name="fecha">
+                        <input type="hidden" id="selectedHorario" name="horario">
+                        <button type="submit" class="btn-primary btn-large">Enviar Solicitud por WhatsApp</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section id="novedades" class="section">
+            <div class="section-header">
+                <h2>Novedades</h2>
+                <div id="novedadesAdminBtns" class="admin-buttons" style="display: none;">
+                    <button class="btn-primary" onclick="addItem('novedades')">
+                        <i data-lucide="plus" class="icon-small"></i> Agregar
+                    </button>
+                    <button class="btn-secondary" onclick="toggleEditMode('novedades')">
+                        <i data-lucide="edit" class="icon-small"></i> <span id="novedadesEditText">Editar</span>
+                    </button>
+                </div>
+            </div>
+            <div id="novedadesContainer" class="novedades-grid"></div>
+            
+            <div class="galeria-section">
+                <h3>Galería</h3>
+                <div id="galeriaContainer" class="galeria-grid"></div>
+            </div>
+        </section>
+
+        <section id="ubicacion" class="section">
+            <h2>Ubicación y Contacto</h2>
+            <div id="ubicacionAdminBtn" class="admin-buttons" style="display: none;">
+                <button class="btn-secondary" onclick="toggleEditMode('ubicacion')">
+                    <i data-lucide="edit" class="icon-small"></i> <span id="ubicacionEditText">Editar</span>
+                </button>
+            </div>
+            <div class="ubicacion-grid">
+                <div class="contacto-card">
+                    <h3>Información de Contacto</h3>
+                    <div id="contactoInfo"></div>
+                </div>
+                <div class="mapa-card">
+                    <h3>Encuéntranos en el Mapa</h3>
+                    <div id="mapaContainer" class="mapa-container">
+                        <iframe id="mapaIframe" style="border:0; width: 100%; height: 100%; border-radius: 8px;" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <i data-lucide="coffee" class="footer-icon"></i>
+        <h3 id="footerName">Bonsai Coworking</h3>
+        <p id="footerSlogan">Un espacio para crecer, trabajar... y disfrutar juntos</p>
+        <div class="footer-social">
+            <a href="tel:+573103788533"><i data-lucide="phone"></i></a>
+            <a href="mailto:bonsaicoworking.mtr@gmail.com"><i data-lucide="mail"></i></a>
+            <a href="https://api.whatsapp.com/send/?phone=573103788533&text&type=phone_number&app_absent=0" target="_blank">
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+                </svg>
+            </a>
+        </div>
+        <p class="footer-copy">© 2025 Bonsai Coworking. Todos los derechos reservados.</p>
+        <p class="footer-location">Montería, Córdoba - Colombia</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            lucide.createIcons();
+        });
+        
+        window.refreshIcons = function() {
+            setTimeout(() => {
+                lucide.createIcons();
+            }, 50);
+        };
+    </script>
+</body>
+</html>
